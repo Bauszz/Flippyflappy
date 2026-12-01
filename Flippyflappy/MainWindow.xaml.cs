@@ -15,7 +15,8 @@ namespace Flippyflappy
         double velocity;
         const double BirdX = 60;
         const double Gravity = 0.5;
-        const double JumpStrength = -8;
+        const double NormalJumpStrength = -8;
+        double JumpStrength = NormalJumpStrength;
         bool gameOn;
         const double PipeGap = 150;
         const double PipeWidth = 60;
@@ -28,6 +29,9 @@ namespace Flippyflappy
         double gapY = 180;
         int score;
         bool pipePassed;
+        bool EventOn;
+        readonly DispatcherTimer eventCheckTimer;
+        readonly DispatcherTimer eventDurationTimer;
 
         public MainWindow()
         {
@@ -49,7 +53,21 @@ namespace Flippyflappy
                 Interval = TimeSpan.FromMilliseconds(16)
             };
             gameTimer.Tick += Engineergaming;
+
+            eventCheckTimer = new DispatcherTimer
+            {
+                Interval = TimeSpan.FromSeconds(10)
+            };
+            eventCheckTimer.Tick += EventCheckTimer_Tick;
+
+            eventDurationTimer = new DispatcherTimer
+            {
+                Interval = TimeSpan.FromSeconds(5)
+            };
+            eventDurationTimer.Tick += EventDurationTimer_Tick;
+
             gameTimer.Start();
+            eventCheckTimer.Start();
             GameCanvas.Focus();
         }
 
@@ -128,6 +146,42 @@ namespace Flippyflappy
             Canvas.SetTop(pipeBottom, gapY + PipeGap);
         }
 
+        private void EventCheckTimer_Tick(object? sender, EventArgs e)
+        {
+            if (!gameOn || EventOn)
+            {
+                return;
+            }
+
+            double eventChance = Math.Min(0.10 + score * 0.05, 0.90);
+
+            if (random.NextDouble() > eventChance)
+            {
+                return;
+            }
+
+            EventOn = true;
+            eventDurationTimer.Start();
+
+            if (random.Next(2) == 0)
+            {
+                JumpStrength = NormalJumpStrength * 0.6;
+                EventText.Text = "RAIN!";
+            }
+            else
+            {
+                FogOverlay.Visibility = Visibility.Visible;
+                EventText.Text = "FOG!";
+            }
+
+            EventText.Visibility = Visibility.Visible;
+        }
+
+        private void EventDurationTimer_Tick(object? sender, EventArgs e)
+        {
+            ResetEventState();
+        }
+
         private Rectangle CreatePipe()
         {
             return new Rectangle
@@ -149,7 +203,18 @@ namespace Flippyflappy
         private void EndGame()
         {
             gameOn = false;
+            eventCheckTimer.Stop();
+            ResetEventState();
             RestartText.Visibility = Visibility.Visible;
+        }
+
+        private void ResetEventState()
+        {
+            eventDurationTimer.Stop();
+            EventOn = false;
+            JumpStrength = NormalJumpStrength;
+            FogOverlay.Visibility = Visibility.Collapsed;
+            EventText.Visibility = Visibility.Collapsed;
         }
 
         private Ellipse CreateBird()
@@ -184,6 +249,7 @@ namespace Flippyflappy
 
         private void Startgame()
         {
+            ResetEventState();
             birdY = 255;
             velocity = 0;
             pipeX = GameCanvas.ActualWidth > 0 ? GameCanvas.ActualWidth : 400;
@@ -194,6 +260,7 @@ namespace Flippyflappy
             RestartText.Visibility = Visibility.Collapsed;
             gameTimer.Start();
             gameOn = true;
+            eventCheckTimer.Start();
             Canvas.SetLeft(bird, BirdX);
             Canvas.SetTop(bird, birdY);
         }

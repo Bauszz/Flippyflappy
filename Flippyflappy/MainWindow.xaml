@@ -14,17 +14,34 @@
         <TextBlock x:Name="ScoreText"
                    Canvas.Left="10"
                    Canvas.Top="10"
+                   Panel.ZIndex="30"
                    FontSize="24"
                    FontWeight="Bold"
-                   Foreground="Black"
+                   Foreground="White"
                    Text="Score: 0" />
+        <Rectangle x:Name="FogOverlay"
+                   Width="400"
+                   Height="600"
+                   Fill="Gray"
+                   Opacity="0.45"
+                   Panel.ZIndex="10"
+                   Visibility="Collapsed" />
+        <TextBlock x:Name="EventText"
+                   Canvas.Left="145"
+                   Canvas.Top="50"
+                   Panel.ZIndex="30"
+                   FontSize="22"
+                   FontWeight="Bold"
+                   Foreground="Black"
+                   Visibility="Collapsed" />
         <TextBlock x:Name="RestartText"
-                   Canvas.Left="125"
+                   Canvas.Left="0"
                    Canvas.Top="250"
+                   Panel.ZIndex="30"
                    FontSize="26"
                    FontWeight="Bold"
                    Foreground="Black"
-                   Text="RESTART"
+                   Text="Press up or space to restart"
                    Visibility="Collapsed" />
     </Canvas>
 
