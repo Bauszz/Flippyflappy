@@ -17,14 +17,31 @@ namespace Flippyflappy
         const double Gravity = 0.5;
         const double JumpStrength = -8;
         bool gameOn;
+        const double PipeGap = 150;
+        const double PipeWidth = 60;
+        const double PipeSpeed = 3;
+        const double MinimumPipeHeight = 60;
+        readonly Rectangle pipeTop;
+        readonly Rectangle pipeBottom;
+        readonly Random random = new();
+        double pipeX;
+        double gapY = 180;
+        int score;
+        bool pipePassed;
 
         public MainWindow()
         {
             InitializeComponent();
+            pipeTop = CreatePipe();
+            pipeBottom = CreatePipe();
+            GameCanvas.Children.Add(pipeTop);
+            GameCanvas.Children.Add(pipeBottom);
+
             bird = CreateBird();
             GameCanvas.Children.Add(bird);
             Canvas.SetLeft(bird, BirdX);
             Canvas.SetTop(bird, birdY);
+            pipeX = double.IsNaN(GameCanvas.Width) ? 400 : GameCanvas.Width;
             gameOn = true;
 
             gameTimer = new DispatcherTimer
@@ -44,6 +61,8 @@ namespace Flippyflappy
                 return;
             }
 
+            Resetpipe();
+
             velocity += Gravity;
             birdY += velocity;
 
@@ -53,15 +72,84 @@ namespace Flippyflappy
             if (birdY >= ground)
             {
                 birdY = ground;
-                gameOn = false;
+                EndGame();
             }
             else if (birdY <= ceiling)
             {
                 birdY = ceiling;
-                gameOn = false;
+                EndGame();
             }
 
             Canvas.SetTop(bird, birdY);
+
+            if (IsPipeCollision())
+            {
+                EndGame();
+            }
+        }
+
+        private void Resetpipe()
+        {
+            double canvasHeight = GameCanvas.ActualHeight;
+            double canvasWidth = GameCanvas.ActualWidth;
+
+            if (canvasHeight <= 0)
+            {
+                return;
+            }
+
+            if (canvasWidth <= 0)
+            {
+                canvasWidth = 400;
+            }
+
+            pipeX -= PipeSpeed;
+
+            if (pipeX + PipeWidth < 0)
+            {
+                pipeX = canvasWidth;
+                pipePassed = false;
+                double maximumGapY = canvasHeight - PipeGap - MinimumPipeHeight;
+                gapY = MinimumPipeHeight + random.NextDouble() * (maximumGapY - MinimumPipeHeight);
+            }
+
+            if (!pipePassed && pipeX + PipeWidth < BirdX)
+            {
+                pipePassed = true;
+                score++;
+                ScoreText.Text = $"Score: {score}";
+            }
+
+            pipeTop.Height = gapY;
+            pipeBottom.Height = canvasHeight - gapY - PipeGap;
+            Canvas.SetLeft(pipeTop, pipeX);
+            Canvas.SetTop(pipeTop, 0);
+            Canvas.SetLeft(pipeBottom, pipeX);
+            Canvas.SetTop(pipeBottom, gapY + PipeGap);
+        }
+
+        private Rectangle CreatePipe()
+        {
+            return new Rectangle
+            {
+                Width = PipeWidth,
+                Fill = Brushes.Green
+            };
+        }
+
+        private bool IsPipeCollision()
+        {
+            Rect birdBounds = new(BirdX, birdY, bird.Width, bird.Height);
+            Rect topPipeBounds = new(pipeX, 0, pipeTop.Width, pipeTop.Height);
+            Rect bottomPipeBounds = new(pipeX, gapY + PipeGap, pipeBottom.Width, pipeBottom.Height);
+
+            return birdBounds.IntersectsWith(topPipeBounds) || birdBounds.IntersectsWith(bottomPipeBounds);
+        }
+
+        private void EndGame()
+        {
+            gameOn = false;
+            RestartText.Visibility = Visibility.Visible;
         }
 
         private Ellipse CreateBird()
@@ -98,6 +186,12 @@ namespace Flippyflappy
         {
             birdY = 255;
             velocity = 0;
+            pipeX = GameCanvas.ActualWidth > 0 ? GameCanvas.ActualWidth : 400;
+            gapY = 180;
+            score = 0;
+            pipePassed = false;
+            ScoreText.Text = "Score: 0";
+            RestartText.Visibility = Visibility.Collapsed;
             gameTimer.Start();
             gameOn = true;
             Canvas.SetLeft(bird, BirdX);

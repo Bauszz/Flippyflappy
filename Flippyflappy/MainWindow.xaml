@@ -10,7 +10,23 @@
         ResizeMode="NoResize"
         KeyDown="Window_KeyDown"
         Background="SkyBlue">
-    <Canvas x:Name= "GameCanvas" Background="SkyBlue" Focusable="True"/>
+    <Canvas x:Name="GameCanvas" Background="SkyBlue" Focusable="True">
+        <TextBlock x:Name="ScoreText"
+                   Canvas.Left="10"
+                   Canvas.Top="10"
+                   FontSize="24"
+                   FontWeight="Bold"
+                   Foreground="Black"
+                   Text="Score: 0" />
+        <TextBlock x:Name="RestartText"
+                   Canvas.Left="125"
+                   Canvas.Top="250"
+                   FontSize="26"
+                   FontWeight="Bold"
+                   Foreground="Black"
+                   Text="RESTART"
+                   Visibility="Collapsed" />
+    </Canvas>
 
 
 </Window>
