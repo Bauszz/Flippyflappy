@@ -231,19 +231,14 @@ namespace Flippyflappy
         {
             if (e.Key == Key.Space || e.Key == Key.Up)
             {
-                Jump();
-            }
-        }
-
-        private void Jump()
-        {
-            if (gameOn)
-            {
-                velocity = JumpStrength;
-            }
-            else
-            {
-                Startgame();
+                if (gameOn)
+                {
+                    velocity = JumpStrength;
+                }
+                else
+                {
+                    Startgame();
+                }
             }
         }
 
